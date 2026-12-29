@@ -102,4 +102,11 @@ assert ev == {"005930": {"rights_issue": ["20260105"]}}
 assert official.recent(ev["005930"], ["20260102", "20260105"]) == set()
 assert official.recent(ev["005930"], ["20260102", "20260105", "20260106"]) == {"rights_issue"}
 
+item = {"history": ([100.0] * 260, [1] * 260, []), "close": 100.0, "code": "005930", "days": ["20260102", "20260105"]}
+view.EVENTS = None
+assert "확인하지 못했습니다" in view.action(item)
+view.EVENTS = {"005930": {"rights_issue": ["20260105"]}}
+view.verdicts = lambda: {"rights_issue": {"pass": True, "excess": -1.3}}
+assert "유상증자 결정 공시" in view.action(item) and "확인하지 못했습니다" not in view.action(item)
+
 print("OK")

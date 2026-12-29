@@ -1,12 +1,16 @@
 """'내 평단' 화면: 검증을 통과한 경고, 가격 위치, 평단 계산기. 사고팔라는 지시는 검증을 통과한 것만 쓴다."""
 import json, os
-import rules
+import official, rules
+
+EVENTS = None  # {코드: {종류: [접수일]}}. None 이면 공시를 확인하지 못한 상태 (build.py 가 채운다)
 
 NAMES = {"support": "과거 저점대 바로 위", "resist": "과거 고점대 바로 아래", "pullback": "상승 중 20일선 눌림",
          "oversold": "과매도(RSI 30 이하)", "overbought": "과열(RSI 70 이상)", "downtrend": "이동평균 역배열",
          "breakdown": "60일 저점 이탈", "breakout": "거래량 실린 60일 고점 돌파",
-         "foreign_turn": "외국인 보유율 반등", "foreign_exit": "외국인 보유율 하락 전환"}
-WARNING = {"foreign_exit": "외국인이 빠지기 시작했어요. 지금은 비중을 늘리지 않는 편이 낫습니다."}
+         "foreign_turn": "외국인 보유율 반등", "foreign_exit": "외국인 보유율 하락 전환",
+         "rights_issue": "최근 유상증자 결정 공시", "cb_issue": "최근 전환사채·신주인수권부사채 발행 공시"}
+WARNING = {"rights_issue": "최근 20거래일 안에 유상증자 결정 공시가 있었어요. 지금은 비중을 늘리지 않는 편이 낫습니다.",
+           "foreign_exit": "외국인이 빠지기 시작했어요. 지금은 비중을 늘리지 않는 편이 낫습니다."}
 
 SCRIPT = """<script>
 (function(){
@@ -44,6 +48,9 @@ def action(d):
     px, res, korean = d["close"], verdicts(), d["code"][0].isdigit()
     out = []
     on = rules.signals(c, v, f) if len(c) >= rules.WINDOW else set()
+    if korean and len(c) >= rules.WINDOW and EVENTS and d["code"] in EVENTS:
+        # 화면에서는 마지막 거래일에 접수된 공시도 알려 준다
+        on |= official.recent(EVENTS[d["code"]], d["days"] + ["99999999"])
     warns = [WARNING[k] for k in WARNING if k in on and res.get(k, {}).get("pass")] if korean else []
     if warns:
         out += ['<h3 class="w">⚠ %s</h3>' % w for w in warns]
@@ -51,6 +58,8 @@ def action(d):
         out.append("<h3>검증된 경고 신호는 없습니다</h3><p>오른다는 뜻은 아닙니다. 사라는 신호는 검증을 통과한 것이 없어 표시하지 않습니다.</p>")
     else:
         out.append("<p>신호 검증 대상이 아닙니다(상장 1년 미만 또는 해외 종목).</p>")
+    if korean and EVENTS is None:
+        out.append("<p><small>유상증자 등 공시는 이번에 확인하지 못했습니다.</small></p>")
 
     out.append('<div id="my" data-code="%s" data-px="%r"><p><label>내 평단 <input id="avg" inputmode="decimal" size="9"></label> '
                '<label>수량 <input id="qty" inputmode="numeric" size="5"></label></p>'

@@ -1,7 +1,7 @@
 """전종목을 진단해 정적 웹페이지를 만든다.  python build.py [출력폴더] [종목수 제한(시험용)]"""
 import datetime as dt, html, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
-import app
+import app, official, view
 
 LIST_URL = "https://m.stock.naver.com/api/stocks/marketValue/%s?page=%d&pageSize=100"
 MAX_FAIL = 0.2  # 이보다 많이 실패하면 배포하지 않아 이전 페이지가 남는다
@@ -55,7 +55,23 @@ def one(code):
         return None, "%s: %r" % (code, ex)
 
 
+def load_events():
+    """최근 공시. 키가 없거나 실패하면 None -> 화면에 '확인하지 못함'으로 표시한다."""
+    if not os.environ.get("DART_API_KEY"):
+        print("DART_API_KEY 없음: 공시 경고를 건너뜁니다.")
+        return None
+    today = dt.datetime.now(KST).date()
+    try:
+        ev = official.events((today - dt.timedelta(45)).strftime("%Y%m%d"), today.strftime("%Y%m%d"))
+    except Exception as ex:  # 공시가 안 돼도 가격 진단은 올린다
+        print("공시 수신 실패:", type(ex).__name__, ex)
+        return None
+    print("최근 공시 회사", len(ev))
+    return ev
+
+
 def build(out, limit=None):
+    view.EVENTS = load_events()
     codes = all_codes()[:limit] + app.watchlist()
     codes = [c for c in dict.fromkeys(codes) if app.CODE_RE.match(c)]  # 파일 이름이 되므로 검사
     os.makedirs(out, exist_ok=True)

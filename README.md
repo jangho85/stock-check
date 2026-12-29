@@ -4,8 +4,10 @@ GitHub Actions 가 하루 두 번 코스피·코스닥 전종목을 진단해 Gi
 
 ## 화면
 - 검증을 통과한 경고, 내 평단 계산(휴대폰에만 저장), 과거 고점·저점대, 켜진 신호의 과거 결과, 6개 영역 점수.
-- 규칙 검증: `python backtest.py` → `verdicts.json`. 2,663종목, 2022-01~2026-11, 10개 중 통과는 "외국인 보유율 하락 전환" 1개.
-  지금 상장된 종목만 써서 상장폐지 종목이 빠진 편향이 있고, 규칙 10개를 한꺼번에 시험해 우연히 통과했을 가능성도 있습니다.
+- 규칙 검증: `python backtest.py` → `verdicts.json` (환경변수 `DATA_GO_KR_KEY`, `DART_API_KEY` 필요).
+  상장폐지 종목 포함 3,145종목, 2022-01~2026-11, 12개 중 통과는 "유상증자 결정 공시"와 "외국인 보유율 하락 전환" 2개.
+  규칙을 여러 개 한꺼번에 시험해 우연히 통과했을 가능성이 있고, 차이는 20거래일에 1%p 안팎입니다.
+- 공시 경고를 켜려면 Settings → Secrets and variables → Actions 에 `DART_API_KEY` 를 등록합니다. 없으면 화면에 "확인하지 못함"으로 나옵니다.
 
 ## 처음 한 번
 1. 저장소가 Public 인지 확인 (무료 계정의 Private 저장소는 Pages 를 쓸 수 없음). Settings → Pages → Source 를 **GitHub Actions** 로 선택

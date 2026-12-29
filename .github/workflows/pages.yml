@@ -26,6 +26,8 @@ jobs:
           python-version: "3.13"
       - run: python test_app.py
       - run: python build.py site
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

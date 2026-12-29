@@ -271,7 +271,7 @@ def diagnose(code):
     if fund.get("부채비율", 0) > 200:
         flags.append("부채비율 200% 초과")
     return {"code": code, "name": name, "date": p["date"][-1], "close": c[-1], "series": c[-250:],
-            "history": (c[-300:], v[-300:], fr[-300:] if len(fr) == len(c) else []),
+            "days": p["date"][-20:], "history": (c[-300:], v[-300:], fr[-300:] if len(fr) == len(c) else []),
             "parts": parts, "total": total, "flags": flags, "warns": warns, "backtest": backtest(c),
             "coverage": len(parts)}
 
