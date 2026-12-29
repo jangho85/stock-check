@@ -1,0 +1,98 @@
+{
+ "stocks": 2663,
+ "from": "20220104",
+ "to": "20261104",
+ "hold": 20,
+ "rules": {
+  "support": {
+   "excess": -0.18,
+   "t": -0.9,
+   "first": -0.22,
+   "second": -0.15,
+   "n": 43520,
+   "dates": 60,
+   "pass": false
+  },
+  "pullback": {
+   "excess": 0.03,
+   "t": 0.1,
+   "first": -0.36,
+   "second": 0.42,
+   "n": 10863,
+   "dates": 60,
+   "pass": false
+  },
+  "oversold": {
+   "excess": 0.11,
+   "t": 0.2,
+   "first": -0.26,
+   "second": 0.48,
+   "n": 8645,
+   "dates": 60,
+   "pass": false
+  },
+  "breakout": {
+   "excess": -0.84,
+   "t": -1.1,
+   "first": -1.25,
+   "second": -0.44,
+   "n": 2660,
+   "dates": 60,
+   "pass": false
+  },
+  "foreign_turn": {
+   "excess": -0.14,
+   "t": -0.4,
+   "first": -0.46,
+   "second": 0.17,
+   "n": 9516,
+   "dates": 60,
+   "pass": false
+  },
+  "resist": {
+   "excess": -0.02,
+   "t": -0.1,
+   "first": -0.19,
+   "second": 0.14,
+   "n": 38649,
+   "dates": 60,
+   "pass": false
+  },
+  "overbought": {
+   "excess": -0.77,
+   "t": -1.2,
+   "first": -0.55,
+   "second": -1.0,
+   "n": 5952,
+   "dates": 60,
+   "pass": false
+  },
+  "downtrend": {
+   "excess": 0.09,
+   "t": 0.4,
+   "first": 0.01,
+   "second": 0.17,
+   "n": 38459,
+   "dates": 60,
+   "pass": false
+  },
+  "breakdown": {
+   "excess": -0.34,
+   "t": -0.8,
+   "first": -0.56,
+   "second": -0.12,
+   "n": 9992,
+   "dates": 60,
+   "pass": false
+  },
+  "foreign_exit": {
+   "excess": -1.06,
+   "t": -2.9,
+   "first": -0.61,
+   "second": -1.51,
+   "n": 7355,
+   "dates": 60,
+   "pass": true
+  }
+ }
+}

@@ -271,6 +271,7 @@ def diagnose(code):
     if fund.get("부채비율", 0) > 200:
         flags.append("부채비율 200% 초과")
     return {"code": code, "name": name, "date": p["date"][-1], "close": c[-1], "series": c[-250:],
+            "history": (c[-300:], v[-300:], fr[-300:] if len(fr) == len(c) else []),
             "parts": parts, "total": total, "flags": flags, "warns": warns, "backtest": backtest(c),
             "coverage": len(parts)}
 
@@ -314,11 +315,13 @@ def page(body, nav=NAV):
 
 
 def render(d):
+    import view  # view -> rules -> app 순환을 피한다
     e = html.escape
     total = "-" if d["total"] is None else "%.0f" % d["total"]
     out = ["<h2>%s (%s)</h2><p>%s 기준 종가 %s</p>" % (e(d["name"]), e(d["code"]), e(d["date"]), format(d["close"], ",.10g")),
            "<h2>종합 %s점 · %s</h2><p>6개 영역 중 %d개로 계산</p>" % (total, verdict(d["total"]), d["coverage"])]
     out += ['<p class="w">%s</p>' % e(w) for w in d["warns"]]
+    out.insert(1, view.action(d))
     if d["flags"]:
         out.append("<ul>%s</ul>" % "".join('<li class="w">%s</li>' % e(f) for f in d["flags"]))
     out.append("<table><tr><th>영역</th><th>점수</th><th>근거</th></tr>%s</table>" % "".join(

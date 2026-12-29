@@ -75,4 +75,21 @@ with tempfile.TemporaryDirectory() as tmp:
         raise AssertionError("실패가 많으면 중단해야 함")
     except SystemExit:
         pass
+import backtest, rules, view
+# 지지선: 100 부근에서 세 번 꺾인 파형
+wave = [100 + abs((i % 40) - 20) for i in range(260)]
+assert any(n >= 3 and abs(p - 100) < 1 for p, n in rules.levels(wave, -1))
+# 외국인 보유율 하락 전환만 켜진다
+flat = [100.0] * 300
+assert "foreign_exit" in rules.signals(flat, flat, [50.0] * 290 + [50 - i * 0.2 for i in range(10)])
+assert "foreign_exit" not in rules.signals(flat, flat, [50.0] * 300)
+# 검증기: 차이가 있는 신호는 통과, 없는 신호는 탈락
+fake = {d: [(-3 + d % 3 * 0.1, {"foreign_exit"})] * 5 + [(1, {"support"})] * 5 + [(1, set())] * 20 for d in range(20)}
+for d in fake:
+    fake[d][5:10] = [((5 * fake[d][0][0] + 20) / 25 + (0.2 if d % 2 else -0.2), {"support"})] * 5
+res = backtest.evaluate(fake)
+assert res["foreign_exit"]["pass"] and not res["support"]["pass"]
+page = view.action({"history": (wave + wave[:40], [1] * 300, []), "close": 110.0, "code": "005930"})
+assert 'data-code="005930"' in page and "가격 위치" in page and "사세요" not in page
+
 print("OK")
