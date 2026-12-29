@@ -92,4 +92,14 @@ assert res["foreign_exit"]["pass"] and not res["support"]["pass"]
 page = view.action({"history": (wave + wave[:40], [1] * 300, []), "close": 110.0, "code": "005930"})
 assert 'data-code="005930"' in page and "가격 위치" in page and "사세요" not in page
 
+import official
+ev = official.parse_events([
+    {"stock_code": "005930", "report_nm": "주요사항보고서(유상증자결정)", "rcept_dt": "20260105"},
+    {"stock_code": "005930", "report_nm": "[기재정정]주요사항보고서(유상증자결정)", "rcept_dt": "20260106"},
+    {"stock_code": "", "report_nm": "주요사항보고서(전환사채권발행결정)", "rcept_dt": "20260105"}])
+assert ev == {"005930": {"rights_issue": ["20260105"]}}
+# 당일 접수는 아직 모르는 것으로 본다
+assert official.recent(ev["005930"], ["20260102", "20260105"]) == set()
+assert official.recent(ev["005930"], ["20260102", "20260105", "20260106"]) == {"rights_issue"}
+
 print("OK")
